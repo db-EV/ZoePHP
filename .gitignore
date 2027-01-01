@@ -1,3 +1,7 @@
+src/data/
+src/data-path.php
+
+# Files of older versions
 src/config.php
 src/database.csv
 src/session
