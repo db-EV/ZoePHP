@@ -1,6 +1,8 @@
 # ZoePHP
 Unofficial PHP client for electric cars from Renault, Dacia and Alpine.
 
+> **Private, unofficial project with no connection to Renault, Dacia or Alpine. Use it at your own risk.**
+
 **Tested cars:** The script should work with electric cars from Renault, Dacia and Alpine, but I could only test it myself with a "Renault Zoe Ph1 (2018)" and a "Renault Megane E-Tech (2022)". If something does not work with your car, please open an issue and add the model.
 
 The current version was developed with the help of AI (Anthropic Claude).
