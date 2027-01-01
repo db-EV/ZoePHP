@@ -1,44 +1,37 @@
-<!DOCTYPE html>
-<html lang="<?= htmlspecialchars($country, ENT_QUOTES, 'UTF-8') ?>">
-<head>
-    <link rel="stylesheet" href="stylesheet.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($zoename, ENT_QUOTES, 'UTF-8') ?></title>
-</head>
-<body>
-<div id="container">
-<main>
+<?php
+$pageTitle = $car['name'];
+$page = 'history';
+$backUrl = carUrl('index.php', $car, $config);
+require __DIR__ . '/header.php';
+require __DIR__ . '/nav.php';
+?>
 <article>
 <table>
-    <tr align="left"><th><?= htmlspecialchars($zoename, ENT_QUOTES, 'UTF-8') ?></th></tr>
+    <tr align="left"><th colspan="2"><?= $lng['Charging history'] ?></th></tr>
+    <?php require __DIR__ . '/notices.php'; ?>
     <tr><td colspan="2"><hr></td></tr>
 
     <?php foreach ($charges as $charge): ?>
     <tr>
         <td><?= $lng['Start'] ?>:</td>
-        <td><?= htmlspecialchars($charge['start_date'], ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($charge['start_time'], ENT_QUOTES, 'UTF-8') ?></td>
+        <td><?= e($charge['start_date']) ?> <?= e($charge['start_time']) ?></td>
     </tr>
     <tr>
         <td><?= $lng['Charging'] ?>:</td>
-        <td><?= htmlspecialchars($charge['energy'], ENT_QUOTES, 'UTF-8') ?> kWh <?= $lng['in'] ?> <?= (int) $charge['duration_min'] ?> <?= $lng['minutes'] ?></td>
+        <td><?= e((string) $charge['energy']) ?> kWh <?= $lng['in'] ?> <?= (int) $charge['duration_min'] ?> <?= $lng['minutes'] ?></td>
     </tr>
     <?php if ($charge['duration_min'] > 0): ?>
     <tr>
         <td><?= $lng['AverageChargingPower'] ?>:</td>
-        <td><?= htmlspecialchars($charge['avg_power'], ENT_QUOTES, 'UTF-8') ?> kW</td>
+        <td><?= e((string) $charge['avg_power']) ?> kW</td>
     </tr>
     <?php endif; ?>
     <tr>
         <td><?= $lng['Status'] ?>:</td>
-        <td><?= htmlspecialchars($charge['end_status'], ENT_QUOTES, 'UTF-8') ?> <?= $lng['at'] ?> <?= htmlspecialchars($charge['end_date'], ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($charge['end_time'], ENT_QUOTES, 'UTF-8') ?></td>
+        <td><?= e($charge['end_status']) ?> <?= $lng['at'] ?> <?= e($charge['end_date']) ?> <?= e($charge['end_time']) ?></td>
     </tr>
     <tr><td colspan="2"><hr></td></tr>
     <?php endforeach; ?>
-
-    <tr><td colspan="2"><a href="./"><?= $lng['Back'] ?></a></td></tr>
 </table>
 </article>
-</main>
-</div>
-</body>
-</html>
+<?php require __DIR__ . '/footer.php'; ?>

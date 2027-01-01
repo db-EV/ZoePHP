@@ -20,3 +20,61 @@ article {background-color:aliceblue;
 	padding-left:20px;
 	padding-right:20px;
 	padding-top:10px;}	
+
+
+nav {display:flex;
+	align-items:center;
+	justify-content:space-between;
+	min-height:22px;
+	margin:20px 40px 0px 40px;}
+
+/* 44 px to tap, but the row does not get higher and the symbol ends where the text below ends */
+.icon {flex:none;
+	margin:-11px -11px -11px 0px;
+	padding:11px;}
+
+.icon svg {display:block;
+	width:22px;
+	height:22px;
+	fill:slategray;}
+
+form {margin:0px;}
+
+input, select, button {font-family:inherit;
+	font-size:1em;
+	max-width:100%;
+	box-sizing:border-box;}
+
+input[type=number] {width:4.5em;}
+
+input[type=text], input[type=email], input[type=password], select {width:100%;}
+
+/* The same distance as below, between the title and the data */
+tr.title th, tr.title td {padding-bottom:12px;}
+
+/* Would be broken at the hyphen of Open-Meteo on narrow screens */
+td.label {white-space:nowrap;}
+
+/* Links below each other: 1.5 times the normal distance, not to hit the wrong one */
+tr.choice a, tr.choice button.link, tr.choice label {display:inline-block;
+	line-height:1.8;}
+
+tr.choice a.switch {padding-left:8px;
+	padding-right:8px;}
+
+/* Button that looks like a link, because it has to send a form */
+button.link {background:none;
+	border:none;
+	color:slategray;
+	cursor:pointer;
+	padding:0px;
+	text-align:left;
+	text-decoration:underline;}
+
+/* Invisible, but usable with the Enter key */
+button.default {border:none;
+	height:1px;
+	opacity:0;
+	padding:0px;
+	position:absolute;
+	width:1px;}

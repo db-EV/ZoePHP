@@ -2,50 +2,21 @@
 /**
  * Renault EV Dashboard — Charging History
  */
-require __DIR__ . '/api-keys.php';
-require __DIR__ . '/config.php';
-require __DIR__ . '/functions.php';
+require __DIR__ . '/bootstrap.php';
 
-// Validate country against known values before using it in a file path
-if (!in_array($country, ['DE', 'AT', 'IT', 'SE', 'GB'], true)) {
-    $country = 'GB';
+sendPageHeaders();
+
+$car = isConfigured($config) ? findVehicle($config, formText($_GET, 'vin')) : null;
+if ($car === null) {
+    redirect('index.php');
 }
 
-$lngFile = __DIR__ . '/lng/' . $country . '.php';
-if (!file_exists($lngFile)) {
-    $lngFile = __DIR__ . '/lng/EN.php';
-}
-require $lngFile;
-
-header('Content-Type: text/html; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'none'; img-src 'self' data:; manifest-src 'self'");
-
-$sessionPath = __DIR__ . '/session';
-$session     = sessionLoad($sessionPath);
-$now         = nowStrings();
-$dateToday   = $now['date_md'];
-$tokenRefreshed = false;
-
-// ─── Refresh Token if Needed ────────────────────────────────────────
+$timezone = configTimezone($config);
+$charges  = [];
+$notices  = [];
 
 try {
-    if ($session['token_date'] !== $dateToday) {
-        $auth = gigyaLogin($gigya_api, $username, $password);
-        $session['jwt_token']  = $auth['jwt_token'];
-        $session['token_date'] = $dateToday;
-        $tokenRefreshed = true;
-    }
-
-    // ─── Fetch Charging History ─────────────────────────────────────
-
-    $historyData = fetchChargingHistory(
-        $session['account_id'], $vin, $kamereon_api,
-        $session['jwt_token'], $country
-    );
+    $historyData = fetchChargingHistory($car, accessToken($config), $config['country']);
 
     $rawCharges = $historyData['data']['attributes']['charges'] ?? [];
 
@@ -53,8 +24,6 @@ try {
     usort($rawCharges, fn($a, $b) => ($b['chargeStartDate'] ?? '') <=> ($a['chargeStartDate'] ?? ''));
 
     // Transform into template-friendly format
-    $charges = [];
-
     foreach ($rawCharges as $entry) {
         if (empty($entry['chargeStartDate']) || empty($entry['chargeEndDate']) || empty($entry['chargeEnergyRecovered'])) {
             continue;
@@ -84,15 +53,9 @@ try {
         ];
     }
 } catch (RuntimeException $e) {
-    $charges = [];
+    $notices[] = isLoginExpired($e) ? $lng['Your login has expired.'] : explainError($e, $config, $lng);
 }
 
 // ─── Render ─────────────────────────────────────────────────────────
 
 require __DIR__ . '/templates/history.php';
-
-// ─── Save Token if Refreshed ────────────────────────────────────────
-
-if ($tokenRefreshed) {
-    sessionSave($sessionPath, $session);
-}
